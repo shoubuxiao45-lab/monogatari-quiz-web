@@ -1,100 +1,34 @@
-# vinext-starter
+# 怪异·记忆｜物语系列冷知识测验
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+[在线答题 ↗](https://shoubuxiao45-lab.github.io/monogatari-quiz-web/)
 
-## Prerequisites
+题目整理自「物语系列 B 萌群第七届冷知识竞赛」，涵盖动画和小说。每轮从 51 道题中随机抽取 30 道，同一轮不重复，每题的三个选项也会随机排序。
 
-- Node.js `>=22.13.0`
+点击选项或按数字键 `1`、`2`、`3` 作答。选定后立即显示对错和正确答案，按 `Enter` 继续。答完后可以查看得分、正确率和称号，展开错题对照自己的选择与正确答案，或再抽 30 题。
 
-## Quick Start
+## 本地运行
 
-```bash
+只想离线答题，下载仓库后用浏览器打开 [docs/index.html](docs/index.html) 即可。题库、样式和脚本都已内嵌，无需安装依赖。
+
+开发 React 版需要 Node.js 22.13.0 或更高版本。在仓库根目录运行以下命令，然后打开终端显示的本地地址。
+
+```sh
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+`npm run build` 构建 [vinext](https://github.com/cloudflare/vinext) 应用。开发和构建脚本使用 Unix 风格的环境变量赋值，Windows 用户可在 WSL 中运行。
 
-## Included Shape
+## 更新 GitHub Pages
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+React 版和静态版共用 [题库](app/questions.ts) 和 [样式](app/globals.css)。两版分别在 [app/page.tsx](app/page.tsx) 和 [github-pages/app.js](github-pages/app.js) 实现答题交互。修改交互时请同步检查两处，单独修改 React 页面不会影响在线演示。
 
-## Workspace Auth Headers
+1. 修改题库、样式、[静态模板](github-pages/template.html) 或静态版脚本。
+2. 在仓库根目录运行 `npm run build:pages`，重新生成 `docs/index.html` 和 `docs/.nojekyll`。这一步只用到 Node.js 内置模块。
+3. 打开 `docs/index.html`，检查抽题、作答和错题回顾。将源码和生成的文件一起提交到 `main` 分支。GitHub Pages 从该分支的 `/docs` 目录发布。
 
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
+现有的 `npm test` 仍检查初始模板的加载占位页，尚未覆盖测验流程。
 
-The user ID is stable for the same user on the same Site and different across Sites. Email and name are intended for display or contact purposes.
+## 可选的 Sites 配置
 
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+当前测验无需登录或数据库。[Sites 配置](.openai/hosting.json) 中的 D1 和 R2 均未启用。如需在 Sites 上扩展登录功能，请使用 [身份验证辅助函数](app/chatgpt-auth.ts)，并将依赖用户身份的服务端页面设为 `force-dynamic`。登录、退出和回调路径由平台管理，工作区访问权限需另行配置。
