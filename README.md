@@ -1,6 +1,6 @@
 # 怪异·记忆｜物语系列冷知识测验
 
-[在线答题 ↗](https://shoubuxiao45-lab.github.io/monogatari-quiz-web/)
+[在线答题 ↗](https://mingqian-lab.github.io/monogatari-quiz-web/)
 
 题目整理自「物语系列 B 萌群第七届冷知识竞赛」，涵盖动画和小说。每轮从 51 道题中随机抽取 30 道，同一轮不重复，每题的三个选项也会随机排序。
 
